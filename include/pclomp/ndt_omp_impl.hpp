@@ -156,10 +156,14 @@ pclomp::NormalDistributionsTransform<PointSource, PointTarget>::computeTransform
     if (update_visualizer_ != 0)
       update_visualizer_ (output, std::vector<int>(), *target_, std::vector<int>() );
 
-    if (nr_iterations_ > max_iterations_ ||
-        (nr_iterations_ && (std::fabs (delta_p_norm) < transformation_epsilon_)))
+    // Only a step below the epsilon is convergence; reaching the cap only stops the search.
+    if (nr_iterations_ && (std::fabs (delta_p_norm) < transformation_epsilon_))
     {
       converged_ = true;
+    }
+    else if (nr_iterations_ > max_iterations_)
+    {
+      break;
     }
 
     nr_iterations_++;
